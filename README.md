@@ -1,10 +1,23 @@
 # RecallGraph
 
-**Can a supplier recall close when every task says Done?**
+**RecallGraph is a Jira app that helps quality teams decide whether a supplier recall is ready to close.** It compares the latest recall notice with the version the team reviewed, then shows which shipments have documented holds, which units were dispatched, and where records are missing.
 
-In the sample case, all four tasks are complete. Then a supplier adds a lot to the recall. Of the 770 additional units, **450 were dispatched** and **320 lack disposition records**. RecallGraph shows the quality team exactly which shipments need attention and can block the Jira transition to Done.
+A supplier can expand a recall after the team has completed every task in Jira. The earlier review may have covered every unit in the original notice while leaving an entire newly added lot unchecked. RecallGraph makes that gap visible inside the Jira issue and gives reviewers the shipment IDs, quantities, and evidence references they need to follow up.
 
-[Try the demo](#try-the-demo) · [Review the architecture](#how-it-works) · [Run the tests](#verification) · [Inspect the sample case](jira-revised.json)
+## How it works
+
+1. **Identify what changed.** RecallGraph reads the recall records in the Jira issue description and compares the original and current lists of affected lots. It highlights shipments that entered or left the recall scope.
+2. **Account for each unit.** For every affected shipment, the app compares the quantity shipped with the quantities recorded as held or dispatched. It flags missing evidence and checks linked tasks directly in Jira. Imported task statuses are labeled separately.
+3. **Investigate exceptions.** The issue panel shows which records need attention and suggests who to contact. Reviewers can ask Recall Investigator, a read-only Rovo agent, to explain a change or trace a lot back to individual shipments.
+4. **Review before closure.** A person reviews the evidence. When all exceptions are resolved, their approval is tied to the records they reviewed. If those records change, the earlier approval can expire.
+
+When a Jira administrator enables the **Done** workflow check, RecallGraph rechecks the evidence and approval before allowing the transition. The quality team remains responsible for verifying physical containment.
+
+[Architecture](#architecture) · [Local demo](#try-the-demo) · [Jira walkthrough](#try-it-in-jira) · [Tests](#verification)
+
+### Example — a supplier adds a lot
+
+In this synthetic case, all four imported tasks show **Done**. The new lot adds **770 units** to the recall. Shipment SHIP-203 accounts for 450 dispatched units, and SHIP-204 accounts for 320 units with no recorded hold or dispatch. Both need follow-up before closure.
 
 ![Jira review of RC-041 showing 4 completed tasks, 2,770 matched units and two shipment exceptions](docs/review.png)
 
@@ -33,7 +46,7 @@ Open **RecallGraph-v3.html** in a browser. The standalone preview uses synthetic
 
 **Try a different case.** Under **Import or edit the case JSON**, change a shipment's hold reference in the current snapshot. Keep the quantities the same. Select **Check edited case** and inspect the evidence changes. The 700 units in SHIP-205 remain outside this notice.
 
-## How it works
+## Architecture
 
 ![Evidence flows from Jira through the Forge evidence engine into the panel, Rovo and the configured workflow validator](docs/architecture.png)
 
